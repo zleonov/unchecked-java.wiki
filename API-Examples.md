@@ -9,7 +9,7 @@ Let's say we were defining a ```private static final``` url field. You may start
 private static final URL GOOGLE_NEWS = new URL("https://news.google.com");
 ```
 
-Your IDE would quickly inform you about an uncaught exception. The problem is that `new URL` throws a `MalformedURLException` which is a checked-exception. At this point most people just revert to using a `String`:
+Your IDE would quickly inform you about an uncaught exception. The problem is that `new URL` throws a `MalformedURLException` which is a checked exception. At this point most people just revert to using a `String`:
 
 ```Java
 private static final String GOOGLE_NEWS = "https://news.google.com";
