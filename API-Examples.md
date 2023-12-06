@@ -124,3 +124,46 @@ final List<Path> files = ...
 
 files.sort(unchecked(comparingLong(Files::size)));
 ```
+
+Handling Checked Exceptions as Unchecked
+========================================
+Unchecked Java provides an explicit method to propagate Checked Exceptions as unchecked. It is explicitly designed for cases where you are sure the caller will handle all possible exceptions thrown by this method.
+
+> [!Warning]
+> **Another reminder to read Unchecked Java's [[Safety-Guide|Safety-Guide]] before proceeding.**
+
+Suppose you are submitting tasks which perform I/O operations to an executor service.
+
+```Java
+import static software.leonov.common.util.function.Exceptions.uncheckedException;
+
+...
+
+final ExecutorService svc = ...
+
+...
+
+final Future<?> future = svc.submit(() -> {
+    final Path path = ...
+
+    ...
+
+    try (final Reader out = Files.newBufferedReader(path)) {\
+        ...
+    } catch (final IOException e) {
+        throw Exceptions.uncheckedException(e); // rethrow the exception without wrapping it in a RuntimeException
+    }
+});
+```
+
+We rethrew the `IOException` as unchecked because we are guaranteed that it will be stored in the returned `Future`.
+
+```Java
+try {
+    future.get();
+} catch (final ExecutionException e) {
+    assert (e.getCause() instanceof IOException);
+}
+```
+
+ In this case wrapping it in a `RuntimeException` would server no purpose and simply add noise to the stack trace.
