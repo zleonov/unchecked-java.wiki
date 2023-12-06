@@ -1,6 +1,6 @@
 WARNING
 =======
-Unchecked Java circumvents Java's exception handling idiom and can lead to horrible, often _very hard to debug_ errors, when misused.
+Unchecked Java circumvents Java's exception handling mechanisms and can lead to horrible, often _very hard to debug_ errors, when misused.
 
 In the words of [Brian Goetz](https://stackoverflow.com/questions/19757300/java-8-lambda-streams-filter-by-method-with-exception#comment54437053_19757456) (Java Language Architect):
 
@@ -13,7 +13,7 @@ First, and I can't believe I am saying this, if you are wondering whether you sh
 
 If you are going to use it, you have to ensure that the caller **will catch all possible checked exceptions** that you are circumventing with Unchecked Java.
 
-Consider this method to calculate the total size of a list of files:
+Consider this method which calculates the total size of a list of files:
 
 ```Java
 public static long getSize(final List<Path> files) {
@@ -62,12 +62,12 @@ Unchecked Java and code smell
 =============================
 Most APIs and libraries attempt to prevent their users from shooting themselves in the foot. But in certain cases it can be argued that Unchecked Java promotes certain types of bad code.
 
-Suppose you are writing a method which saves the results of an SQL select query to a file. It would be your responsibility to close all the I/O streams and resources before the method returns. But a naïve user may decide to _abuse_ Unchecked Java and simply propagate all checked exceptions as if they were unchecked. Even if the method signature contains a proper throws clause, such code would be risky and problematic.
+At this point you might be telling yourself in the above example, even if you include the throws clause (which you always should), there is nothing for the caller to do, other than maybe log the error. But suppose you are writing a method which saves the results of an SQL select query to a file. It would be your responsibility to close all the I/O streams and resources (`Connection`s, `Statement`s, `ResultSet`s, etc...) before the method returns. But a naïve user may decide to _abuse_ Unchecked Java and simply propagate all checked exceptions as if they were unchecked. Even if the method signature contains a proper throws clause, such code would be risky and problematic.
 
-OK! So why use Unchecked Java?
-=============================
+When to use Unchecked Java?
+===========================
 If you are an experienced Java developer I hope you are beginning to see that correctly using Unchecked Java can lead to a substantial reduction of boiler plate code while significantly enhancing readability.
 
-I recently used Unchecked Java while writing long running tasks involving a dynamic (not known until runtime) number of I/O operations submitted to a `ThreadPoolExecutor`. Remember that you are guaranteed that any possible errors which occur in a `Runnable` task will be stored in the returned `Future` object.
+I recently used Unchecked Java while writing long running tasks involving a dynamic (not known until runtime) number of I/O operations submitted to a `ThreadPoolExecutor`. Remember that you are guaranteed that any possible errors which occur in a `Runnable` or `Callable` task will be stored in the returned `Future` object.
 
-With Unchecked Java I was able to significantly reduce the number of nested try/catch blocks and remove the surplus stack-traces resulting from wrapping `IOException`s in `RuntimeException`s.
+With Unchecked Java I was able to significantly reduce the number of nested try/catch blocks and remove the surplus stacktraces resulting from wrapping `IOException`s in `RuntimeException`s.
