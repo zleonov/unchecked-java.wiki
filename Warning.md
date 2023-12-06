@@ -29,6 +29,7 @@ public static long getSize(final List<Path> files) {
     return size;
 }
 ```
+
 Notice that you have no choice but to rethrow the `IOException` wrapped in a `RuntimeException` because the underlying `ToLongFunction` interface does not throw checked exceptions.
 
 With Unchecked Java we can make our code much more readable:
@@ -48,11 +49,17 @@ public static long getSize(final List<Path> files) throws IOException { // fixed
     return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
 }
 ```
+
 Of course, it's always safe to throw a parent exception:
+
 ```Java
 public static long getSize(final List<Path> files) throws Exception { // throws Exception instead of IOException
     return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
 }
 ```
 
+Unchecked Java and code smell
+=============================
+Most APIs and libraries attempt to prevent their users from shooting themselves in the foot. But in certain cases it can be argued that Unchecked Java almost encourages certain type of bad code.
 
+Consider a method which writes the results of an SQL select query to a file. It is your responsibility to close all the I/O streams and resources before the method returns. But a naïve user may decide to _abuse_ Unchecked Java and simply propagate all checked exceptions as if they were unchecked. Even if the method signature contains a proper throws clause such code would be risky and problamatic.
