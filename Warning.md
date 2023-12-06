@@ -1,0 +1,58 @@
+WARNING
+=======
+Unchecked Java circumvents Java's exception handling idiom and can lead to horrible, often _very hard to debug_ errors, when misused.
+
+In the words of [Brian Goetz](https://stackoverflow.com/questions/19757300/java-8-lambda-streams-filter-by-method-with-exception#comment54437053_19757456) (Java Language Architect):
+
+> [!Warning]
+> Just because you don’t like the rules, doesn’t mean its a good idea to take the law into your own hands. Your advice is irresponsible because it places the convenience of the code writer over the far more important considerations of transparency and maintainability of the program.
+
+How to use Unchecked Java safely
+================================
+First, and I can't believe I am saying this, if you are wondering whether you should use Unchecked Java, you are probably **safer off without it**.
+
+If you are going to use it, you have to ensure that the caller **will catch all possible checked exceptions** that you are circumventing with Unchecked Java.
+
+Consider this method to calculate the total size of a list of files:
+
+```Java
+public static long getSize(final List<Path> files) {
+
+    final long size = files.stream().mapToLong(file -> {
+        try {
+            return Files.size(file);
+        } catch (final IOException cause) {
+            throw new RuntimeException("Unable to get file size of " + file, cause);
+        }
+    }).sum();
+
+    return size;
+}
+```
+Notice that you have no choice but to rethrow the `IOException` wrapped in a `RuntimeException` because the underlying `ToLongFunction` interface does not throw checked exceptions.
+
+With Unchecked Java we can make our code much more readable:
+
+```Java
+public static long getSize(final List<Path> files) { // does not throw any checked exceptions
+    return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
+}
+```
+
+Don't forget to ```import static software.leonov.common.util.function.CheckedToLongFunction.evalUnchecked;```
+
+But what you don't realize is that you just put the users of your API (and the JVM) in an impossible position. The signature of the `getSize` method does not include an `IOException`. There is no reason for the caller to assume or prepare for the possibility that an I/O error of some sort can occur. This can be easily remedied by adding a throws clause to our method:
+
+```Java
+public static long getSize(final List<Path> files) throws IOException { // fixed
+    return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
+}
+```
+Of course, it's always safe to throw a parent exception:
+```Java
+public static long getSize(final List<Path> files) throws Exception { // throws Exception instead of IOException
+    return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
+}
+```
+
+
