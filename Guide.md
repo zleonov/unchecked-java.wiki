@@ -60,6 +60,14 @@ public static long getSize(final List<Path> files) throws Exception { // throws 
 
 Unchecked Java and code smell
 =============================
-Most APIs and libraries attempt to prevent their users from shooting themselves in the foot. But in certain cases it can be argued that Unchecked Java almost encourages certain type of bad code.
+Most APIs and libraries attempt to prevent their users from shooting themselves in the foot. But in certain cases it can be argued that Unchecked Java promotes certain types of bad code.
 
-Consider a method which writes the results of an SQL select query to a file. It is your responsibility to close all the I/O streams and resources before the method returns. But a naïve user may decide to _abuse_ Unchecked Java and simply propagate all checked exceptions as if they were unchecked. Even if the method signature contains a proper throws clause such code would be risky and problamatic.
+Suppose you are writing a method which saves the results of an SQL select query to a file. It would be your responsibility to close all the I/O streams and resources before the method returns. But a naïve user may decide to _abuse_ Unchecked Java and simply propagate all checked exceptions as if they were unchecked. Even if the method signature contains a proper throws clause, such code would be risky and problematic.
+
+OK so why use Unchecked Java?
+=============================
+If you are an experienced Java developer I hope you are beginning to see that correctly using Unchecked Java can lead to a substantial reduction of boiler plate code while significantly enhancing readability.
+
+I recently used Unchecked Java while writing long running tasks involving a dynamic (not known until runtime) number of I/O operations submitted to a `ThreadPoolExecutor`. Remember that you are guaranteed that any possible errors which occur in a `Runnable` task will be stored in the returned `Future` object.
+
+With Unchecked Java I was able to significantly reduce the number of nested try/catch blocks and remove the surplus stack-traces resulting from wrapping `IOException`s in `RuntimeException`s.
