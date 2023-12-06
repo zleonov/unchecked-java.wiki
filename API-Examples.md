@@ -125,8 +125,8 @@ final List<Path> files = ...
 files.sort(unchecked(comparingLong(Files::size)));
 ```
 
-Handling Checked Exceptions as Unchecked
-========================================
+Propagating Checked Exceptions as Unchecked
+===========================================
 Unchecked Java provides an explicit method to propagate Checked Exceptions as unchecked. It is explicitly designed for cases where you are sure the caller will handle all possible exceptions thrown by this method.
 
 > [!Warning]
