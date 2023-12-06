@@ -64,7 +64,7 @@ Most APIs and libraries attempt to prevent their users from shooting themselves 
 
 Suppose you are writing a method which saves the results of an SQL select query to a file. It would be your responsibility to close all the I/O streams and resources before the method returns. But a naïve user may decide to _abuse_ Unchecked Java and simply propagate all checked exceptions as if they were unchecked. Even if the method signature contains a proper throws clause, such code would be risky and problematic.
 
-OK so why use Unchecked Java?
+OK! So why use Unchecked Java?
 =============================
 If you are an experienced Java developer I hope you are beginning to see that correctly using Unchecked Java can lead to a substantial reduction of boiler plate code while significantly enhancing readability.
 
