@@ -35,14 +35,16 @@ Notice that you have no choice but to rethrow the `IOException` wrapped in a `Ru
 With Unchecked Java we can make our code much more readable:
 
 ```Java
+import static software.leonov.common.util.function.CheckedToLongFunction.evalUnchecked;
+
+...
+
 public static long getSize(final List<Path> files) { // does not throw any checked exceptions
     return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
 }
 ```
 
-Don't forget to ```import static software.leonov.common.util.function.CheckedToLongFunction.evalUnchecked;```
-
-But what you don't realize is that you just put the users of your API (and the JVM) in an impossible position. The signature of the `getSize` method does not include an `IOException`. There is no reason for the caller to assume or prepare for the possibility that an I/O error of some sort can occur. This can be easily remedied by adding a throws clause to our method:
+But what you don't realize is that we just put the users of our API (and the JVM) in an impossible position. The signature of the `getSize` method does not include an `IOException`. There is no reason for the caller to assume or prepare for the possibility that an I/O error of some sort can occur. This can be easily remedied by adding a throws clause to our method:
 
 ```Java
 public static long getSize(final List<Path> files) throws IOException { // fixed
@@ -50,7 +52,7 @@ public static long getSize(final List<Path> files) throws IOException { // fixed
 }
 ```
 
-Of course, it's always safe to throw a parent exception:
+In some contexts it may make sense to throw a super exception:
 
 ```Java
 public static long getSize(final List<Path> files) throws Exception { // throws Exception instead of IOException
@@ -59,10 +61,12 @@ public static long getSize(final List<Path> files) throws Exception { // throws 
 ```
 
 Unchecked Java and code smell
-=============================
-Most APIs and libraries attempt to prevent their users from shooting themselves in the foot. But in certain cases it can be argued that Unchecked Java promotes certain types of bad code.
+-----------------------------
+Most good APIs and libraries attempt to prevent their users from shooting themselves in the foot. But in the hands of a reckless developer Unchecked Java can make it easier to write bad code.
 
-At this point you might be telling yourself in the above example, even if you include the throws clause (which you always should), there is nothing for the caller to do, other than maybe log the error. But suppose you are writing a method which saves the results of an SQL select query to a file. It would be your responsibility to close all the I/O streams and resources (`Connection`s, `Statement`s, `ResultSet`s, etc...) before the method returns. But a naïve user may decide to _abuse_ Unchecked Java and simply propagate all checked exceptions as if they were unchecked. Even if the method signature contains a proper throws clause, such code would be risky and problematic.
+Suppose you are writing a method that stores the results of an SQL select query to a file. It becomes your responsibility to close all the all streams and resources (`Connection`s, `Statement`s, `ResultSet`s, and etc...) before the method returns. A naïve user may decide to _abuse_ Unchecked Java and simply propagate all checked exceptions as if they were unchecked, neglecting proper handling I/O resources.
+
+Even if the method signature includes the necessary throws clause, careless use of Unchecked Java can result in risky and problematic code.
 
 When to use Unchecked Java?
 ===========================
@@ -70,4 +74,4 @@ If you are an experienced Java developer I hope you are beginning to see that co
 
 I recently used Unchecked Java while writing long running tasks involving a dynamic (not known until runtime) number of I/O operations submitted to a `ThreadPoolExecutor`. Remember that you are guaranteed that any possible errors which occur in a `Runnable` or `Callable` task will be stored in the returned `Future` object.
 
-With Unchecked Java I was able to significantly reduce the number of nested try/catch blocks and remove the surplus stacktraces resulting from wrapping `IOException`s in `RuntimeException`s.
+With Unchecked Java I was able to significantly reduce the number of nested try/catch blocks and remove the surplus stack traces resulting from wrapping `IOException`s in `RuntimeException`s.
