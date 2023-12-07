@@ -1,7 +1,7 @@
 This document details the basic use cases of Unchecked Java.
 
 > [!Warning]
-> **Remember to read Unchecked Java's [[Safety Guide|Safety-Guide]] before and after looking at the examples below.**
+> **Remember to read Unchecked Java's [[Safety Guide|Safety-Guide]] before using Unchecked Java.**
 
 Initialization of static fields
 ===============================
