@@ -11,4 +11,4 @@ For example we can change ```Stream.of(...).map(unchecked(URL::new))``` to ```St
 
 ### Why are you handling all Exceptions instead of all Throwables?
 
-I considered that before. I have never seen code that actually throws an instance of `Throwable` instead of `Exception` or `Error`. But I am willing to entertain the possibility that Unchecked Java should uniformly handle `Throwable`s instead of `Exception`s.
+I considered that before. I don't often see code that actually `throws Throwable` instead of `Exception`. But I am willing to entertain the possibility that Unchecked Java should uniformly handle `Throwable`s instead of `Exception`s.
