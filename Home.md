@@ -14,7 +14,7 @@ In practice, in a lot of codebases (including well-known production projects), m
 [Java theory and practice: The exceptions debate](https://web.archive.org/web/20160310194824/http://www.ibm.com/developerworks/java/library/j-jtp05254/index.html)
 
 > [!Warning]
-> **This is the first of many reminders to read the [[Safety Guide|Safety-Guide]] before deciding to use Unchecked Java.**
+> **This is the first of many reminders to read the [[Safety Guide|Safety-Guide]] using Unchecked Java.**
 
 Project specifications
 ======================
