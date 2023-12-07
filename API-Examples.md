@@ -130,7 +130,7 @@ Propagating Checked Exceptions as Unchecked
 Unchecked Java provides an explicit method to propagate Checked Exceptions as unchecked. It is explicitly designed for cases where you are sure the caller will handle all possible exceptions thrown by this method.
 
 > [!Warning]
-> **Another reminder to read Unchecked Java's [[Safety Guide|Safety-Guide]] before proceeding.**
+> **Another reminder to read Unchecked Java's [[Safety Guide|Safety-Guide]] before using Unchecked Java.**
 
 Suppose you are submitting tasks which perform I/O operations to an executor service.
 
