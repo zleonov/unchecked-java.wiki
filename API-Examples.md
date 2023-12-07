@@ -148,10 +148,10 @@ final Future<?> future = svc.submit(() -> {
 
     ...
 
-    try (final Reader out = Files.newBufferedReader(path)) {\
+    try (final Reader out = Files.newBufferedReader(path)) {
         ...
     } catch (final IOException e) {
-        throw Exceptions.uncheckedException(e); // rethrow the exception without wrapping it in a RuntimeException
+        throw Unchecked.exception(e); // rethrow the exception without wrapping it in a RuntimeException
     }
 });
 ```
