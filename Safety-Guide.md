@@ -35,12 +35,12 @@ Notice that you have no choice but to rethrow the `IOException` wrapped in a `Ru
 With Unchecked Java we can make our code much more readable:
 
 ```Java
-import static software.leonov.common.util.function.CheckedToLongFunction.evalUnchecked;
+import static software.leonov.common.util.function.CheckedToLongFunction.unchecked;
 
 ...
 
 public static long getSize(final List<Path> files) { // does not throw any checked exceptions
-    return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
+    return files.stream().mapToLong(unchecked(Files::size)).sum();
 }
 ```
 
@@ -48,7 +48,7 @@ But what you don't realize is that we just put the users of our API (and the JVM
 
 ```Java
 public static long getSize(final List<Path> files) throws IOException { // fixed
-    return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
+    return files.stream().mapToLong(unchecked(Files::size)).sum();
 }
 ```
 
@@ -56,7 +56,7 @@ In some contexts it may make sense to throw a super exception:
 
 ```Java
 public static long getSize(final List<Path> files) throws Exception { // throws Exception instead of IOException
-    return files.stream().mapToLong(evalUnchecked(Files::size)).sum();
+    return files.stream().mapToLong(unchecked(Files::size)).sum();
 }
 ```
 
